@@ -1,8 +1,9 @@
 // ignore_for_file: deprecated_member_use
 
-import 'package:blog/pages/_bogDetailsPage.dart';
+import 'package:blog/pages/_blogDetailsPage.dart';
 import 'package:blog/pages/newsCardList.dart';
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 
 class MainCard {
   Widget getMainCard({cardOpaqueText, thumbnail}) {
@@ -10,7 +11,10 @@ class MainCard {
       width: double.infinity,
       height: 350,
       decoration: BoxDecoration(
-        image: DecorationImage(image: AssetImage(thumbnail), fit: BoxFit.cover),
+        image: DecorationImage(
+          image: NetworkImage(thumbnail ?? ""),
+          fit: BoxFit.cover,
+        ),
       ),
       child: Container(
         decoration: BoxDecoration(
@@ -46,6 +50,20 @@ class BlogMainPage extends StatefulWidget {
 }
 
 class _BlogMainPageState extends State<BlogMainPage> {
+  final Dio dio = Dio();
+
+  // ignore: avoid_init_to_null
+  dynamic blogHeader = null;
+  // ignore: avoid_init_to_null
+  dynamic blogBody = null;
+
+  //oninit
+  @override
+  void initState() {
+    super.initState();
+    getBlog();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,37 +72,74 @@ class _BlogMainPageState extends State<BlogMainPage> {
           child: Column(
             children: [
               for (var i = 0; i < 1; i++)
-                InkWell(
-                  onTap: () {
-                    debugPrint("tapped");
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => BlogDetailsPage(),
-                      ),
-                    );
-                  },
-                  child: MainCard().getMainCard(
-                    thumbnail: "lib/elon.jpg",
-                    cardOpaqueText:
-                        "Hello ELON MUSK Announced the creation of new humanoid robots which are capable of performing humans day to day jobs",
-                  ),
-                ),
-              for (var i = 0; i < 6; i++)
-                Bloglist().getCard(
-                  image: AssetImage("lib/elon.jpg"),
-                  title:
-                      "Iran has rejected an ultimatum by US President Donald Trump to lay down its weapons as violence continues to escalate across the Middle East. Trump told Iran's leaders to give up the fight, which ...",
-                  author: "Linda Ikeji",
-                  date: " at 22/09/22 -(2 Comments) ",
+                blogHeader != null
+                    ? InkWell(
+                        onTap: () {
+                          debugPrint("tapped");
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => BlogDetailsPage(),
+                            ),
+                          );
+                        },
+                        child: MainCard().getMainCard(
+                          thumbnail: blogHeader["image"],
+                          cardOpaqueText: blogHeader["title"],
+                        ),
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.all(65.0),
 
-                  description:
-                      "The Independent Corrupt Practices and Other Related Offences Commission (ICPC) said it recovered suspected wiretapping equipment allegedly capable of intercepting private conversations and accessing s ...",
-                ),
+                        child: CircularProgressIndicator(color: Colors.black),
+                      ),
+              //body of the blog
+              blogBody != null
+                  ? Column(
+                      children: [
+                        for (var i = 0; i < blogBody.length; i++)
+                          Bloglist().getCard(
+                            image: blogBody[i]["image"] ?? "No image available",
+                            title: blogBody[i]["title"] ?? "No title available",
+                            date: blogBody[i]["date"],
+                            author:
+                                blogBody[i]["author"] ?? "Author undisclosed",
+                            description:
+                                blogBody[i]["description"] ??
+                                "No description available",
+                          ),
+                      ],
+                    )
+                  : Padding(
+                      padding: const EdgeInsets.all(60.0),
+                      child: CircularProgressIndicator(color: Colors.black),
+                    ),
             ],
           ),
         ),
       ),
     );
+  }
+
+  //get post
+
+  void getBlog() async {
+    try {
+      var response = await dio.get(
+        'http://127.0.0.1:8000/EPSTORE/API/get_posts',
+      );
+      var data = response.data;
+      if (mounted) {
+        setState(() {
+          blogHeader = data[0];
+          blogBody = data;
+        });
+        // ignore: avoid_print
+        print(response.data);
+      }
+    } catch (e) {
+      // ignore: avoid_print
+      print(e);
+    }
   }
 }

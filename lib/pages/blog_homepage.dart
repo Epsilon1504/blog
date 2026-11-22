@@ -19,7 +19,7 @@ class _BlogHomePageState extends State<BlogHomePage> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   //create an iniialisation for pageindex
   int _pageindex = 0;
-  String pageTitle = "NEWSAPP";
+  String pageTitle = "NewsApp";
 
   @override
   Widget build(BuildContext context) {
@@ -27,13 +27,14 @@ class _BlogHomePageState extends State<BlogHomePage> {
       key: _scaffoldKey,
       appBar: AppBar(
         backgroundColor: _pageindex == 0
-            ? const Color.fromARGB(221, 56, 7, 7)
+            ? const Color.fromARGB(221, 179, 172, 172)
             : Colors.grey,
         title: Text(
           pageTitle,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 20,
+            color: _pageindex == 0 ? Colors.black : null,
             letterSpacing: 1,
           ),
         ),

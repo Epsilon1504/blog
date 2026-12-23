@@ -1,10 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:ui';
 import 'package:blog/pages/SignIn_Page.dart';
 import 'package:blog/pages/_cartPage.dart';
 import 'package:blog/pages/_ecommercePage.dart';
-import 'package:blog/pages/newsCard.dart';
 import 'package:flutter/material.dart';
+import 'package:blog/pages/blogMainPage.dart';
 
 class BlogHomePage extends StatefulWidget {
   const BlogHomePage({super.key});
@@ -14,10 +15,7 @@ class BlogHomePage extends StatefulWidget {
 }
 
 class _BlogHomePageState extends State<BlogHomePage> {
-  // final List<String> _titles = ["Home", "Ecommerce", "Cart"];
-  //call scaffold key to store the  state
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  //create an iniialisation for pageindex
   int _pageindex = 0;
   String pageTitle = "NewsApp";
 
@@ -25,87 +23,154 @@ class _BlogHomePageState extends State<BlogHomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: _scaffoldKey,
+      extendBody:
+          true, // Allows smooth content flow behind the floating glass bottom bar
+      backgroundColor: const Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: _pageindex == 0
-            ? const Color.fromARGB(221, 179, 172, 172)
-            : Colors.grey,
-        title: Text(
-          pageTitle,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 20,
-            color: _pageindex == 0 ? Colors.black : null,
-            letterSpacing: 1,
-          ),
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: Colors.white.withOpacity(0.92),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: const Color(0xFF2563EB).withOpacity(0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.newspaper_rounded,
+                color: Color(0xFF2563EB),
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              pageTitle,
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 21,
+                color: Color(0xFF0F172A),
+                letterSpacing: -0.5,
+              ),
+            ),
+          ],
         ),
         actions: [
-          IconButton(
-            onPressed: () {
-              debugPrint("Share");
-            },
-            icon: Icon(Icons.share),
+          _buildAppBarAction(
+            icon: Icons.share_rounded,
+            onPressed: () => debugPrint("Share tapped"),
           ),
-          IconButton(
-            onPressed: () {
-              debugPrint("search");
-            },
-            icon: Icon(Icons.search),
+          const SizedBox(width: 8),
+          _buildAppBarAction(
+            icon: Icons.search_rounded,
+            onPressed: () => debugPrint("Search tapped"),
           ),
-          SizedBox(width: 10),
+          const SizedBox(width: 14),
         ],
       ),
-      backgroundColor: Colors.white,
       body: IndexedStack(
         index: _pageindex,
-        children: [BlogMainPage(), EcommercePage(), CartPage()],
+        children: [const BlogMainPage(), EcommercePage(), CartPage()],
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        selectedLabelStyle: TextStyle(
-          fontWeight: FontWeight.bold,
-          color: Colors.black,
-        ),
-        unselectedLabelStyle: TextStyle(
-          color: Colors.grey,
-          fontWeight: FontWeight.w700,
-        ),
-        selectedItemColor: const Color.fromARGB(255, 48, 14, 1),
-        currentIndex: _pageindex,
-        items: [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: "home"),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_bag),
-            label: "E_Commerce",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart),
-            label: "Cart",
+      bottomNavigationBar: _buildGlassBottomNav(),
+    );
+  }
+
+  // --- Circular AppBar Action Buttons ---
+  Widget _buildAppBarAction({
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) {
+    return Container(
+      width: 38,
+      height: 38,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        shape: BoxShape.circle,
+        border: Border.all(color: Colors.grey.shade200),
+      ),
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        icon: Icon(icon, size: 19, color: const Color(0xFF334155)),
+        onPressed: onPressed,
+      ),
+    );
+  }
+
+  // --- Frosted Glass Floating Bottom Navigation Bar ---
+  Widget _buildGlassBottomNav() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.85),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
           ),
         ],
-        onTap: (int currentIndex) {
-          debugPrint("index: index");
-          //rebuild the ui
-          if (currentIndex == 4) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => SigninPage()),
-            );
-          } else {
-            setState(() {
-              _pageindex = currentIndex;
-
-              if (currentIndex == 0) {
-                pageTitle = "NewsApp";
-              } else if (currentIndex == 1) {
-                pageTitle = "Ecommerce";
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: BottomNavigationBar(
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            selectedItemColor: const Color(0xFF2563EB),
+            unselectedItemColor: const Color(0xFF94A3B8),
+            selectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 12,
+            ),
+            unselectedLabelStyle: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+            ),
+            currentIndex: _pageindex,
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.home_rounded),
+                activeIcon: Icon(Icons.home_filled),
+                label: "Home",
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.shopping_bag_outlined),
+                activeIcon: Icon(Icons.shopping_bag_rounded),
+                label: "Ecommerce",
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.shopping_cart_outlined),
+                activeIcon: Icon(Icons.shopping_cart_rounded),
+                label: "Cart",
+              ),
+            ],
+            onTap: (int currentIndex) {
+              if (currentIndex == 4) {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => SigninPage()),
+                );
               } else {
-                pageTitle = "Cart";
+                setState(() {
+                  _pageindex = currentIndex;
+                  if (currentIndex == 0) {
+                    pageTitle = "NewsApp";
+                  } else if (currentIndex == 1) {
+                    pageTitle = "Ecommerce";
+                  } else {
+                    pageTitle = "Cart";
+                  }
+                });
               }
-            });
-          }
-        },
+            },
+          ),
+        ),
       ),
     );
   }
 }
-
-//class

@@ -1,4 +1,4 @@
-import 'package:blog/pages/signUp_page.dart';
+import 'package:blog/pages/blog_homepage.dart';
 import 'package:flutter/material.dart';
 
 void main() {
@@ -10,6 +10,6 @@ class BlogApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(home: SignupPage());
+    return const MaterialApp(home: BlogHomePage());
   }
 }

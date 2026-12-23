@@ -1,118 +1,186 @@
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 class Bloglist {
-  Widget getCard({image, title, author, date, description}) {
+  Widget getCard({
+    image,
+    title,
+    author,
+    date,
+    comments,
+    description,
+    VoidCallback? onShare,
+    VoidCallback? onTap,
+  }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       child: Card(
         margin: EdgeInsets.zero,
         color: Colors.white,
-        elevation: 2.5,
-        shadowColor: Colors.black12,
-        clipBehavior: Clip.antiAlias,
+        elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(color: Colors.grey.shade200),
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: Colors.grey.shade200, width: 1.2),
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    //image or thumbnail
-                    image: DecorationImage(
-                      image: NetworkImage(image ?? ""),
-                      fit: BoxFit.cover,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap ?? () => debugPrint("Card tapped: $title"),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Thumbnail image with rounded corners
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: 100,
+                    height: 100,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      image: DecorationImage(
+                        image:
+                            (image != null &&
+                                image.toString().startsWith("http"))
+                            ? NetworkImage(image.toString())
+                            : const AssetImage("lib/elon.jpg") as ImageProvider,
+                        fit: BoxFit.cover,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(7),
+                const SizedBox(width: 12),
+
+                // Content Column
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      //title
+                      // Title
                       Text(
-                        title,
+                        title ?? "",
                         maxLines: 2,
                         softWrap: true,
                         overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.left,
-                        style: TextStyle(
-                          color: Color(0xFF202124),
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          height: 1.25,
+                        style: const TextStyle(
+                          color: Color(0xFF0F172A),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          height: 1.28,
+                          letterSpacing: -0.2,
                         ),
                       ),
-                      SizedBox(height: 8),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 4,
+                      const SizedBox(height: 5),
+
+                      // Description
+                      if (description != null &&
+                          description.toString().isNotEmpty)
+                        Text(
+                          description.toString(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 12.5,
+                            height: 1.35,
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+
+                      // Bottom Row: Author, Date & Share Button
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          RichText(
-                            text: TextSpan(
-                              text: "By ",
-                              style: TextStyle(
-                                color: Colors.blueGrey,
-                                fontSize: 12,
-                                height: 1.2,
-                                fontWeight: FontWeight.w500,
-                              ),
+                          // Author & Date Info
+                          Expanded(
+                            child: Wrap(
+                              spacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
                               children: [
-                                TextSpan(
-                                  text: author,
-                                  style: TextStyle(
-                                    color: Color(0xFF343A40),
-                                    fontSize: 12,
-                                    height: 1.2,
-                                    fontWeight: FontWeight.w600,
+                                Text(
+                                  author ?? "Admin",
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF334155),
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  recognizer: TapGestureRecognizer()
-                                    ..onTap = () {
-                                      debugPrint("author tapped");
-                                    },
                                 ),
+                                if (date != null &&
+                                    date.toString().isNotEmpty) ...[
+                                  Text(
+                                    "•",
+                                    style: TextStyle(
+                                      color: Colors.grey.shade400,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                  Text(
+                                    date.toString() +
+                                        (comments != null
+                                            ? " - ($comments comments)"
+                                            : ""),
+                                    style: TextStyle(
+                                      color: Colors.grey.shade500,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
-                          RichText(
-                            text: TextSpan(
-                              text: date,
-                              style: TextStyle(
-                                color: Colors.blueGrey,
-                                fontSize: 12,
-                                height: 1.2,
+
+                          // Share Button
+                          InkWell(
+                            onTap:
+                                onShare ??
+                                () {
+                                  debugPrint(
+                                    "Share tapped for article: $title",
+                                  );
+                                },
+                            borderRadius: BorderRadius.circular(16),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(
+                                  0xFF2563EB,
+                                ).withOpacity(0.08),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.share_outlined,
+                                    size: 13,
+                                    color: Color(0xFF2563EB),
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    "Share",
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: Color(0xFF2563EB),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
                         ],
-                      ), //description
-                      SizedBox(height: 8),
-                      Text(
-                        description,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Color(0xFF5F6368),
-                          fontSize: 13,
-                          height: 1.4,
-                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
